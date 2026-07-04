@@ -101,6 +101,12 @@ export async function read(): Promise<Content | undefined> {
     if (x11.stdout.byteLength > 0) {
       return { data: Buffer.from(x11.stdout).toString("base64"), mime: "image/png" }
     }
+    if (process.env["WAYLAND_DISPLAY"]) {
+      const wlText = await Process.text(["wl-paste", "--no-newline"], { nothrow: true })
+      if (wlText.text) {
+        return { data: wlText.text, mime: "text/plain" }
+      }
+    }
   }
 
   const clipboardy = await getClipboardy()
